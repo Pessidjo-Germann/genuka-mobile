@@ -1,98 +1,183 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { HeaderNav, SpeedDialFAB } from '@/presentation/components';
+import { useAuthStore } from '@/data/stores';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    const [refreshing, setRefreshing] = useState(false);
+    const { user } = useAuthStore();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+    const userName = user ? `${user.firstName} ${user.lastName}` : 'Pessidjo Germann';
+
+    const onRefresh = () => {
+        setRefreshing(true);
+        setTimeout(() => {
+            setRefreshing(false);
+        }, 1500);
+    };
+
+    return (
+        <SafeAreaView style={styles.container} edges={['top']}>
+            {/* Header */}
+            <HeaderNav userName={userName} />
+
+            <ScrollView
+                style={styles.scrollView}
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        tintColor="#F59E0B"
+                        colors={['#F59E0B']}
+                    />
+                }
+            >
+                {/* Welcome Section */}
+                <View style={styles.welcomeSection}>
+                    <Text style={styles.welcomeTitle}>Welcome, {userName}!</Text>
+                    <Text style={styles.welcomeSubtitle}>We are happy to have you onboard ❤️</Text>
+                </View>
+
+                {/* Payments Card */}
+                <View style={[styles.statCard, styles.paymentsCard]}>
+                    <View style={styles.cardHeader}>
+                        <View>
+                            <Text style={styles.bigNumber}>0<Text style={styles.currency}>FCFA</Text></Text>
+                            <Text style={styles.cardLabel}>Total Sales</Text>
+                            <Text style={styles.percentage}>0.00%</Text>
+                            <Text style={styles.period}>This week</Text>
+                        </View>
+                        <TouchableOpacity style={styles.cardLink}>
+                            <Text style={styles.cardLinkText}>Payments</Text>
+                            <Ionicons name="arrow-forward" size={16} color="#8B5CF6" />
+                        </TouchableOpacity>
+                    </View>
+                    <View style={styles.progressBar}>
+                        <View style={[styles.progressFill, { width: '0%', backgroundColor: '#60A5FA' }]} />
+                    </View>
+                </View>
+
+                {/* Orders Card */}
+                <View style={[styles.statCard, styles.ordersCard]}>
+                    <View style={styles.cardHeader}>
+                        <View>
+                            <Text style={styles.bigNumber}>0</Text>
+                            <Text style={styles.cardLabel}>New orders</Text>
+                            <Text style={styles.percentage}>0.00%</Text>
+                            <Text style={styles.period}>This week</Text>
+                        </View>
+                        <TouchableOpacity style={styles.cardLink}>
+                            <Text style={[styles.cardLinkText, { color: '#10B981' }]}>Orders</Text>
+                            <Ionicons name="arrow-forward" size={16} color="#10B981" />
+                        </TouchableOpacity>
+                    </View>
+                    <View style={styles.progressBar}>
+                        <View style={[styles.progressFill, { width: '0%', backgroundColor: '#60A5FA' }]} />
+                    </View>
+                </View>
+
+                <View style={{ height: 120 }} />
+            </ScrollView>
+
+            {/* Speed Dial FAB */}
+            <SpeedDialFAB />
+        </SafeAreaView>
+    );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+    container: {
+        flex: 1,
+        backgroundColor: '#F3F4F6',
+    },
+    scrollView: {
+        flex: 1,
+    },
+    welcomeSection: {
+        padding: 24,
+        paddingBottom: 16,
+    },
+    welcomeTitle: {
+        fontSize: 26,
+        fontWeight: 'bold',
+        color: '#1F2937',
+        marginBottom: 8,
+    },
+    welcomeSubtitle: {
+        fontSize: 15,
+        color: '#6B7280',
+        lineHeight: 22,
+    },
+    statCard: {
+        marginHorizontal: 24,
+        marginBottom: 20,
+        padding: 20,
+        borderRadius: 16,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 8,
+        elevation: 3,
+    },
+    paymentsCard: {
+        backgroundColor: '#EDE9FE',
+    },
+    ordersCard: {
+        backgroundColor: '#D1FAE5',
+    },
+    cardHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 16,
+    },
+    bigNumber: {
+        fontSize: 48,
+        fontWeight: 'bold',
+        color: '#1F2937',
+        marginBottom: 8,
+    },
+    currency: {
+        fontSize: 16,
+        color: '#6B7280',
+        fontWeight: '400',
+    },
+    cardLabel: {
+        fontSize: 15,
+        color: '#6B7280',
+        marginBottom: 8,
+    },
+    percentage: {
+        fontSize: 18,
+        fontWeight: '600',
+        color: '#1F2937',
+        marginBottom: 4,
+    },
+    period: {
+        fontSize: 14,
+        color: '#9CA3AF',
+    },
+    cardLink: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    cardLinkText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#8B5CF6',
+        marginRight: 4,
+    },
+    progressBar: {
+        height: 4,
+        backgroundColor: '#E5E7EB',
+        borderRadius: 2,
+        overflow: 'hidden',
+    },
+    progressFill: {
+        height: '100%',
+        borderRadius: 2,
+    },
 });
